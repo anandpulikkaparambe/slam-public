@@ -31,7 +31,8 @@ each cube, the depth image gives its distance, and the camera's pose turns that 
 a rack of the measured shelf count.
 
 1. The arm holds the camera in front of each rack, 30 to 44 cm before the shelf, at three places side by side, until the wanted cube is found.
-   A view that the arm cannot reach with a direct move is left out.
+   If a level view cannot be reached with a direct move (often at the lowest rack, close to the base), the camera looks into the rack from
+   18 cm higher, tilted 30 degrees down. A view that the arm cannot reach either way is left out.
 2. The robot remembers each cube relative to the shelf's front. On the next trip it looks there first.
 3. In front of the cube the camera looks again, from 32 cm. This position is used for the grasp.
 4. After the drop the arm is above the bin, with the camera looking down into it. The cube has to be seen there.
@@ -43,6 +44,7 @@ a rack of the measured shelf count.
 | Four cubes, the layout of `workspace.world` | 4 of 4 in the bin, 436 s; on the screen, with the mapping before it, 484 s |
 | Four cubes in random places, the same 4 layouts as in task 1 | 3 of 4 runs with all four cubes, 15 of 16 cubes, 414 to 456 s. In the failed one, the camera did not find the green cube, see below |
 | The failed layout and the one where a cube was only found at the second try, with the last changes | 2 of 2 runs with all four cubes, 422 and 475 s. Both times every cube was found at the first try, so the outer views were not needed |
+| The same 4 random layouts again, with the views from above (task 3's room, with posters) | 4 of 4 runs with all four cubes, 16 of 16, 436 to 508 s. Robot's place after Nav2 (AMCL, 32 times): median 37 mm, 1.0 degrees |
 
 The wrist camera's "the cube is in the bin" agreed with Gazebo in every run.
 
@@ -69,7 +71,12 @@ across the whole width.
 - **The arm found no way to the second cube.** The planning scene is in the robot's frame. The table and the bin, measured at the table,
   stayed in the scene when the robot was back at the shelf, where they now stood right in front of it. What was measured at the other place
   is now removed.
+- **Cubes on the lowest rack were missed** (found while working on task 3): the level views of the 0.5 m rack were often out of direct
+  reach, so only the outer views saw into it. Now the camera looks into it from above instead.
 - **The search took minutes** when a view was out of reach, because the arm looked for a way around for each. Views now only use direct moves.
+- **The arm could be caught in front of the lowest rack** (found in task 3, the same code): from one view there was no
+  way back to the folded pose. A view is now only taken if the direct way back is free too, and if folding still fails
+  in front of the shelf, the tool first moves 12 cm straight back out.
 
 ## Limits
 
